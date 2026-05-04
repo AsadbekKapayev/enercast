@@ -129,34 +129,64 @@ class NewPassword(SQLModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 class TrainingRequestBase(SQLModel):
-    name: str = Field(min_length=1, max_length=255)
+    name: str = Field(default="Untitled training request", max_length=255)
     description: str | None = Field(default=None, max_length=1000)
 
-    region: str = Field(min_length=2, max_length=100)
     original_file_name: str = Field(max_length=255)
     file_path: str = Field(max_length=500)
+
     status: str = Field(default="Pending", max_length=50)
+
+    model_path: str | None = Field(default=None, max_length=500)
+    rmse: float | None = None
+    r2_score: float | None = None
+    error_message: str | None = Field(default=None, max_length=1000)
 
 
 class TrainingRequest(TrainingRequestBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),
     )
+
     owner_id: uuid.UUID = Field(
         foreign_key="user.id",
         nullable=False,
         ondelete="CASCADE",
     )
 
+    region_id: uuid.UUID = Field(
+        foreign_key="region.id",
+        nullable=False,
+    )
 
 class TrainingRequestPublic(TrainingRequestBase):
     id: uuid.UUID
     owner_id: uuid.UUID
+    region_id: uuid.UUID
     created_at: datetime | None = None
 
 
 class TrainingRequestsPublic(SQLModel):
     data: list[TrainingRequestPublic]
+    count: int
+
+class Region(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    name: str = Field(max_length=100)
+    latitude: float
+    longitude: float
+    timezone: str = Field(default="auto", max_length=100)
+
+class RegionPublic(SQLModel):
+    id: uuid.UUID
+    name: str
+    latitude: float
+    longitude: float
+    timezone: str
+
+class RegionsPublic(SQLModel):
+    data: list[RegionPublic]
     count: int
