@@ -1,0 +1,50 @@
+@startuml
+title EnerCast - Energy Consumption Forecasting Flow
+
+actor User
+participant "Frontend (React UI)" as Frontend
+participant "Backend API" as Backend
+database "Database" as DB
+database "Model Storage" as ModelStorage
+participant "Open-Meteo Forecast API" as OpenMeteo
+participant "ML Prediction Service" as ML
+
+=== Forecast Request ===
+
+User -> Frontend : Open Forecast Dashboard
+User -> Frontend : Select region
+User -> Frontend : Select forecast period\n(1 day, 3 days, 1 week, etc.)
+
+Frontend -> Backend : GET /forecast\n(regionId + period + userId)
+
+Backend -> DB : Get user's TrainingRequest\nby userId
+DB --> Backend : Return model status
+
+alt Model is Ready
+    Backend -> DB : Get region coordinates
+    DB --> Backend : Return latitude, longitude, timezone
+
+    Backend -> OpenMeteo : Request future weather data\n(latitude + longitude + period)
+    OpenMeteo --> Backend : Return hourly weather forecast
+
+    Backend -> ModelStorage : Load trained Random Forest model
+    ModelStorage --> Backend : Return model file
+
+    Backend -> Backend : Prepare input features\nweather + time features
+
+    Backend -> ML : Predict energy consumption
+    ML -> ML : Run Random Forest prediction
+    ML --> Backend : Return forecast values
+
+    Backend --> Frontend : Return predicted energy data\n(JSON)
+
+    Frontend -> Frontend : Build forecast line chart
+    Frontend -> Frontend : Apply time filters
+    Frontend --> User : Show predicted energy consumption
+
+else Model is not Ready
+    Backend --> Frontend : Return model status\n(Pending / Training / Failed)
+    Frontend --> User : Show message:\n"Model is not ready yet"
+end
+
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+title EnerCast - Scheduled Model Training with Region and Open-Meteo Archive API
+
+actor User
+participant "Frontend (React UI)" as Frontend
+participant "Backend API" as Backend
+database "Database" as DB
+database "File Storage" as Storage
+participant "Scheduler" as Scheduler
+participant "Open-Meteo Archive API" as OpenMeteo
+participant "ML Training Service" as ML
+
+=== Training Request Creation ===
+
+User -> Frontend : Select region
+User -> Frontend : Upload energy consumption file
+User -> Frontend : Submit data
+
+Frontend -> Backend : POST /data-upload\n(regionId + file)
+
+Backend -> Backend : Validate file and region
+Backend -> Storage : Save uploaded energy file
+
+Backend -> DB : Create TrainingRequest\nstatus = "Pending"\nregionId + filePath
+
+Backend --> Frontend : Return TrainingRequest\nstatus = "Pending"
+
+Frontend --> User : Show message:\n"Data uploaded. Waiting for training."
+
+=== Scheduled Training Process ===
+
+Scheduler -> Backend : Run every 1 minute
+
+Backend -> DB : Find TrainingRequest\nwhere status = "Pending"
+DB --> Backend : Return pending requests
+
+loop For each pending TrainingRequest
+
+    Backend -> DB : Get region by regionId
+    DB --> Backend : Return latitude and longitude
+
+    Backend -> Storage : Load uploaded energy file
+    Storage --> Backend : Return hourly aggregated energy data
+
+    Backend -> OpenMeteo : Request historical weather data\n(latitude + longitude + start_date + end_date)
+    OpenMeteo --> Backend : Return hourly weather data
+
+    Backend -> Backend : Merge hourly energy data\nwith hourly weather data by timestamp
+
+    Backend -> DB : Update TrainingRequest\nstatus = "Training"
+
+    Backend -> ML : Start model training\n(merged dataset)
+
+    ML -> ML : Clean and preprocess data
+    ML -> ML : Create features\nhour, day_of_week, month, weekend
+    ML -> ML : Train Random Forest model
+    ML -> Storage : Save trained model file
+
+    ML --> Backend : Return model path and metrics\nRMSE, R2
+
+    Backend -> DB : Update TrainingRequest\nstatus = "Ready"\nmodelPath + metrics
+
+end
+
+@enduml
