@@ -1,0 +1,86 @@
+import uuid
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
+from sqlmodel import func, select
+
+from app.api.deps import CurrentUser, SessionDep
+from app.models import (
+    TrainingRequest,
+    TrainingRequestPublic,
+    TrainingRequestsPublic,
+)
+
+router = APIRouter(prefix="/enercast", tags=["enercast"])
+
+UPLOAD_DIR = Path("enercast_uploaded_files")
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+
+@router.post("/data-upload", response_model=TrainingRequestPublic)
+def upload_energy_data(
+    *,
+    session: SessionDep,
+    current_user: CurrentUser,
+    name: str,
+    description: str | None = None,
+    region: str,
+    file: UploadFile = File(...),
+) -> Any:
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="File name is empty")
+
+    if not file.filename.endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Only CSV files are allowed")
+
+    safe_file_name = f"{uuid.uuid4()}_{file.filename}"
+    file_path = UPLOAD_DIR / safe_file_name
+
+    with open(file_path, "wb") as buffer:
+        buffer.write(file.file.read())
+
+    training_request = TrainingRequest(
+        name=name,
+        description=description,
+        region=region,
+        original_file_name=file.filename,
+        file_path=str(file_path),
+        status="Pending",
+        owner_id=current_user.id,
+    )
+
+    session.add(training_request)
+    session.commit()
+    session.refresh(training_request)
+
+    return training_request
+
+
+@router.get("/training-requests", response_model=TrainingRequestsPublic)
+def read_training_requests(
+    session: SessionDep,
+    current_user: CurrentUser,
+    skip: int = 0,
+    limit: int = 100,
+) -> Any:
+    if current_user.is_superuser:
+        count_statement = select(func.count()).select_from(TrainingRequest)
+        statement = select(TrainingRequest).offset(skip).limit(limit)
+    else:
+        count_statement = (
+            select(func.count())
+            .select_from(TrainingRequest)
+            .where(TrainingRequest.owner_id == current_user.id)
+        )
+        statement = (
+            select(TrainingRequest)
+            .where(TrainingRequest.owner_id == current_user.id)
+            .offset(skip)
+            .limit(limit)
+        )
+
+    count = session.exec(count_statement).one()
+    requests = session.exec(statement).all()
+
+    return TrainingRequestsPublic(data=requests, count=count)
