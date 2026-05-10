@@ -18,6 +18,8 @@ import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutEnercastUploadRouteImport } from './routes/_layout/enercast/upload'
+import { Route as LayoutEnercastForecastRouteImport } from './routes/_layout/enercast/forecast'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -63,8 +65,19 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutEnercastUploadRoute = LayoutEnercastUploadRouteImport.update({
+  id: '/enercast/upload',
+  path: '/enercast/upload',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutEnercastForecastRoute = LayoutEnercastForecastRouteImport.update({
+  id: '/enercast/forecast',
+  path: '/enercast/forecast',
+  getParentRoute: () => LayoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof LayoutIndexRoute
   '/login': typeof LoginRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -72,7 +85,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof LayoutAdminRoute
   '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
-  '/': typeof LayoutIndexRoute
+  '/enercast/forecast': typeof LayoutEnercastForecastRoute
+  '/enercast/upload': typeof LayoutEnercastUploadRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -83,6 +97,8 @@ export interface FileRoutesByTo {
   '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/enercast/forecast': typeof LayoutEnercastForecastRoute
+  '/enercast/upload': typeof LayoutEnercastUploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,10 +111,13 @@ export interface FileRoutesById {
   '/_layout/items': typeof LayoutItemsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/enercast/forecast': typeof LayoutEnercastForecastRoute
+  '/_layout/enercast/upload': typeof LayoutEnercastUploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/login'
     | '/recover-password'
     | '/reset-password'
@@ -106,7 +125,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/items'
     | '/settings'
-    | '/'
+    | '/enercast/forecast'
+    | '/enercast/upload'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -117,6 +137,8 @@ export interface FileRouteTypes {
     | '/items'
     | '/settings'
     | '/'
+    | '/enercast/forecast'
+    | '/enercast/upload'
   id:
     | '__root__'
     | '/_layout'
@@ -128,6 +150,8 @@ export interface FileRouteTypes {
     | '/_layout/items'
     | '/_layout/settings'
     | '/_layout/'
+    | '/_layout/enercast/forecast'
+    | '/_layout/enercast/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,7 +195,7 @@ declare module '@tanstack/react-router' {
     '/_layout': {
       id: '/_layout'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof LayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -203,6 +227,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/enercast/upload': {
+      id: '/_layout/enercast/upload'
+      path: '/enercast/upload'
+      fullPath: '/enercast/upload'
+      preLoaderRoute: typeof LayoutEnercastUploadRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/enercast/forecast': {
+      id: '/_layout/enercast/forecast'
+      path: '/enercast/forecast'
+      fullPath: '/enercast/forecast'
+      preLoaderRoute: typeof LayoutEnercastForecastRouteImport
+      parentRoute: typeof LayoutRoute
+    }
   }
 }
 
@@ -211,6 +249,8 @@ interface LayoutRouteChildren {
   LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutEnercastForecastRoute: typeof LayoutEnercastForecastRoute
+  LayoutEnercastUploadRoute: typeof LayoutEnercastUploadRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
@@ -218,6 +258,8 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutItemsRoute: LayoutItemsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutEnercastForecastRoute: LayoutEnercastForecastRoute,
+  LayoutEnercastUploadRoute: LayoutEnercastUploadRoute,
 }
 
 const LayoutRouteWithChildren =

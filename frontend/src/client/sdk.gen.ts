@@ -4,6 +4,90 @@ import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
 import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type {
+    EnercastReadRegionsResponse,
+    EnercastReadTrainingRequestsResponse,
+    EnercastForecastData,
+    EnercastForecastResponse,
+    EnercastCreateTrainingRequestData,
+    EnercastCreateTrainingRequestResponse
+} from './types.gen';
+
+export class EnerCastService {
+
+    /**
+     * Read Regions
+     * Retrieve regions.
+     * @returns RegionsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readRegions(): CancelablePromise<EnercastReadRegionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/enercast/regions',
+        });
+    }
+
+    /**
+     * Read Training Requests
+     * Retrieve training requests.
+     * @returns TrainingRequestsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readTrainingRequests(): CancelablePromise<EnercastReadTrainingRequestsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/enercast/training-requests',
+        });
+    }
+
+    /**
+     * Create Training Request
+     * Upload CSV and create training request.
+     * @param data The data for the request.
+     * @param data.formData
+     * @returns TrainingRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static createTrainingRequest(
+        data: EnercastCreateTrainingRequestData
+    ): CancelablePromise<EnercastCreateTrainingRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/enercast/data-upload',
+            formData: data.formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+
+    /**
+     * Forecast
+     * Predict energy consumption.
+     * @param data The data for the request.
+     * @param data.trainingRequestId
+     * @param data.days
+     * @returns ForecastResponse Successful Response
+     * @throws ApiError
+     */
+    public static forecast(
+        data: EnercastForecastData
+    ): CancelablePromise<EnercastForecastResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/enercast/forecast',
+            query: {
+                training_request_id: data.trainingRequestId,
+                days: data.days,
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
 
 export class ItemsService {
     /**
