@@ -214,13 +214,20 @@ function EnerCastForecast() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
                       dataKey="time"
-                      tickFormatter={(value) =>
-                        new Date(value).toLocaleString(undefined, {
+                      tickFormatter={(value) => {
+                        const date = new Date(value)
+
+                        if (selectedDays === 1) {
+                          return date.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        }
+
+                        return `${date.getDate()} ${date.toLocaleString("en-US", {
                           month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                        })
-                      }
+                        })}`
+                      }}
                     />
                     <YAxis />
                     <Tooltip />
